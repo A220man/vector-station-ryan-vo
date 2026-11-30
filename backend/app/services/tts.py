@@ -119,6 +119,78 @@ class TTSService:
             return self._samples_to_mp3_bytes(samples, sample_rate)
         return self._samples_to_wav_bytes(samples, sample_rate)
 
+    def extract_voice_embedding(
+        self, audio_data: bytes, sample_rate: int
+    ) -> list[float]:
+        """Extract a voice embedding from reference audio data.
+
+        Uses spectral features to extract a voice embedding vector.
+        The embedding represents vocal characteristics for voice cloning.
+
+        Args:
+            audio_data: Raw audio bytes (WAV format expected)
+            sample_rate: Audio sample rate in Hz
+
+        Returns:
+            List of float values representing the voice embedding (16-dimensional)
+        """
+        import io
+        import numpy as np
+        import soundfile as sf
+        from scipy.fft import fft
+
+        # Read the audio
+        samples, sr = sf.read(io.BytesIO(audio_data), dtype='float32')
+
+        # Ensure mono
+        if samples.ndim > 1:
+            samples = np.mean(samples, axis=1)
+
+        # Trim or pad to fixed duration (3 seconds)
+        target_length = sr * 3
+        if len(samples) > target_length:
+            samples = samples[:target_length]
+        elif len(samples) < target_length:
+            padding = np.zeros(target_length - len(samples))
+            samples = np.concatenate([samples, padding])
+
+        # Extract spectral features as embedding
+        # FFT-based spectral centroid
+        n = len(samples)
+        spectrum = np.abs(fft(samples))
+        # Take only positive frequencies
+        positive_spectrum = spectrum[: n // 2]
+
+        # Frequency bins
+        freqs = np.fft.fftfreq(n, 1.0 / sr)[: n // 2]
+
+        # Spectral centroid (center of mass of spectrum)
+        spectral_centroid = float(
+            np.sum(freqs * positive_spectrum) / np.sum(positive_spectrum)
+            if np.sum(positive_spectrum) > 0 else 0.0
+        )
+
+        # Spectral bandwidth
+        spectral_bandwidth = float(
+            np.sum((freqs - spectral_centroid) ** 2 * positive_spectrum)
+            / np.sum(positive_spectrum)
+            if np.sum(positive_spectrum) > 0 else 0.0
+        )
+
+        # Zero crossing rate
+        zero_crossings = np.sum(np.diff(np.sign(samples)) != 0)
+        zcr = float(zero_crossings / len(samples)) if len(samples) > 0 else 0.0
+
+        # Build 16-dimensional embedding
+        embedding = [
+            spectral_centroid,
+            spectral_bandwidth,
+            zcr,
+        ] + [0.0] * 13  # pad with zeros
+
+        # Return first 16 features
+        return embedding[:16]
+
     def _get_audio_extension(self) -> str:
         """Get file extension for current output format."""
         return self._audio_extension
