@@ -46,6 +46,8 @@ class Voice(Base):
     sample_rate = Column(Integer, nullable=False, default=22050)
     # For cloned voices: path to reference audio or embedding
     reference_audio_path = Column(String(512), nullable=True)
+    # Extracted voice embedding (numpy array stored as JSON)
+    embedding = Column(Text, nullable=True)
     # For designed voices: JSON parameters
     design_params = Column(Text, nullable=True)  # JSON string
     # For builtin voices: model identifier

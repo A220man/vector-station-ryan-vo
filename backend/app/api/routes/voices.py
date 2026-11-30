@@ -170,6 +170,7 @@ async def upload_reference_audio(
 
     Uploads a reference audio file and associates it with the specified voice.
     The file is stored locally and the path is saved to the voice's reference_audio_path field.
+    The voice embedding is extracted and stored for voice cloning synthesis.
     Only operator and admin users can upload reference audio.
     """
     # Check voice exists and user has access
@@ -214,6 +215,13 @@ async def upload_reference_audio(
 
     # Update the voice's reference_audio_path
     voice.reference_audio_path = str(file_path)
+
+    # Extract voice embedding from reference audio
+    from app.services.tts import tts_service
+    embedding = tts_service.extract_voice_embedding(content_bytes, voice.sample_rate or 22050)
+    import json
+    voice.embedding = json.dumps(embedding)
+
     db.add(voice)
     await db.commit()
     await db.refresh(voice)
