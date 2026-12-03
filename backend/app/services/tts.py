@@ -208,6 +208,7 @@ class TTSService:
         voice_id: int,
         speed: int = 100,
         pitch: int = 0,
+        voice_embedding: Optional[list[float]] = None,
     ) -> tuple[bytes, float]:
         """
         Synthesize speech from text.
@@ -224,7 +225,18 @@ class TTSService:
 
         # Base frequency modified by pitch (semitones)
         base_freq = 220.0 + (voice_id % 5) * 55.0  # Different base per voice
-        frequency = base_freq * (2 ** (pitch / 12.0))
+
+        # Use voice embedding for cloned/designed voices if available
+        embedding_modulation = 0.0
+        if voice_embedding is not None:
+            # Use first 3 embedding dimensions to modulate frequency
+            # Scale embedding values to a small modulation range
+            embedding_modulation = (
+                voice_embedding[0] * 0.1
+                + voice_embedding[1] * 0.05
+                + voice_embedding[2] * 0.02
+            )
+        frequency = base_freq * (2 ** (pitch / 12.0)) * (1.0 + embedding_modulation)
 
         samples = self.generate_tone_waveform(
             duration_seconds=duration,
