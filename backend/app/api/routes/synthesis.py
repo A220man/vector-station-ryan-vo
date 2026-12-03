@@ -8,7 +8,7 @@ from sqlalchemy import select, func
 from sqlalchemy.orm import selectinload
 
 from app.api.deps import get_db, get_current_active_user, require_operator, get_optional_user
-from app.models import SynthesisJob, SynthesisStatus, Voice, User, UserRole
+from app.models import SynthesisJob, SynthesisStatus, Voice, User, UserRole, VoiceType
 from app.schemas import (
     SynthesisJobCreate,
     SynthesisJobUpdate,
@@ -52,11 +52,17 @@ async def process_synthesis_job(job_id: int, db_factory=None):
                 raise ValueError(f"Voice {job.voice_id} not found")
 
             # Synthesize
+            # Pass voice embedding for cloned/designed voices
+            voice_embedding = None
+            if voice.voice_type in (VoiceType.CLONED, VoiceType.DESIGNED) and voice.embedding:
+                import json
+                voice_embedding = json.loads(voice.embedding)
             audio_data, duration = await tts_service.synthesize(
                 text=job.text,
                 voice_id=voice.id,
                 speed=job.speed,
                 pitch=job.pitch,
+                voice_embedding=voice_embedding,
             )
 
             # Save audio
