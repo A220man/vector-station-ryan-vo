@@ -1,6 +1,15 @@
 # Changelog
 
+## 1.12.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
 ## 1.11.0 — work-in-progress checkpoint
+
+### Voice Cloning
+- Upload reference audio endpoint with embedding extraction and storage
+- Cloned voice available for TTS synthesis via embedding modulation
+- Frontend voice cloning workflow pending next round
 
 Partial code published for continued development. Known issues: STATUS.md.
 
