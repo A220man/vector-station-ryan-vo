@@ -44,6 +44,19 @@ export const Voices: React.FC = () => {
     setShowModal(true);
   };
 
+  const openReferenceModal = (voice: Voice) => {
+    setEditingVoice(null); // Not editing, just uploading reference
+    setFormData({
+      name: voice.name,
+      description: voice.description || "",
+      language: voice.language,
+      sample_rate: voice.sample_rate,
+      voice_type: "cloned",
+      reference_audio_path: voice.reference_audio_path || "",
+    });
+    setShowModal(true);
+  };
+
   const openEditModal = (voice: Voice) => {
     setEditingVoice(voice);
     setFormData({
@@ -197,6 +210,12 @@ export const Voices: React.FC = () => {
                           </button>
                           <button
                             className="btn btn-ghost"
+                            onClick={() => openReferenceModal(voice)}
+                          >
+                            Upload Reference
+                          </button>
+                          <button
+                            className="btn btn-ghost"
                             onClick={() => handleDelete(voice)}
                             style={{ fontSize: "0.75rem", padding: "4px 8px", color: "var(--color-error)" }}
                           >
@@ -214,41 +233,6 @@ export const Voices: React.FC = () => {
       )}
 
       {showModal && (
-        <div
-          className="card"
-          style={{
-            position: "fixed",
-            top: "50%",
-            left: "50%",
-            transform: "translate(-50%, -50%)",
-            width: "90%",
-            maxWidth: "500px",
-            maxHeight: "90vh",
-            overflow: "auto",
-            zIndex: 1000,
-            boxShadow: "var(--shadow-lg)",
-          }}
-        >
-          <div style={{ padding: "var(--spacing-lg)", borderBottom: "1px solid var(--color-border)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <h2 style={{ fontSize: "1.125rem", fontWeight: 600 }}>
-              {editingVoice ? "Edit Voice" : "Create Voice"}
-            </h2>
-            <button className="btn btn-ghost" onClick={() => setShowModal(false)}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
-            </button>
-          </div>
-          <form onSubmit={handleSubmit} style={{ padding: "var(--spacing-lg)" }}>
-            <div className="form-group" style={{ marginBottom: "var(--spacing-md)" }}>
-              <label className="form-label" htmlFor="voice-name">Name *</label>
-              <input
-                id="voice-name"
-                type="text"
-                className="form-input"
-                value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 required
               />
             </div>
@@ -317,7 +301,16 @@ export const Voices: React.FC = () => {
                   placeholder="/path/to/reference.wav"
                 />
               </div>
-            )}
+
+              {formData.reference_audio_path && (
+                <div className="form-group" style={{ marginBottom: "var(--spacing-md)" }}>
+                  <label className="form-label" htmlFor="reference-audio-preview">Preview</label>
+                  <audio controls style={{ width: "100%", marginTop: "var(--spacing-xs)" }}>
+                    <source src={formData.reference_audio_path} type="audio/*" />
+                    Your browser does not support the audio element.
+                  </audio>
+                </div>
+              )}
 
             {formData.voice_type === "designed" && (
               <div className="form-group" style={{ marginBottom: "var(--spacing-md)" }}>
