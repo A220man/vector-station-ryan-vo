@@ -1,6 +1,16 @@
 # Changelog
 
+## 1.13.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
 ## 1.12.0 — work-in-progress checkpoint
+
+### Voice Cloning UI
+- Added frontend "Upload Reference Audio" button on voice detail rows for cloned/designed voices
+- Added reference audio preview in voice creation/edit modal
+- Added `uploadReferenceAudio` API method to client
+- Reference audio embedding extraction and storage continues to work via existing backend endpoint
 
 Partial code published for continued development. Known issues: STATUS.md.
 

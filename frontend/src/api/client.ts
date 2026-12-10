@@ -144,6 +144,17 @@ class ApiClient {
     return response.data;
   }
 
+  async uploadReferenceAudio(voiceId: number, file: File): Promise<Voice> {
+    const formData = new FormData()
+    formData.append("file", file)
+    const response = await this.client.post<Voice>(`/voices/${voiceId}/upload-reference`, formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    })
+    return response.data
+  }
+
   async deleteVoice(id: number): Promise<void> {
     await this.client.delete(`/voices/${id}`);
   }
