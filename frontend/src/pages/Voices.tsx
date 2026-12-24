@@ -291,7 +291,38 @@ export const Voices: React.FC = () => {
 
             {formData.voice_type === "cloned" && (
               <div className="form-group" style={{ marginBottom: "var(--spacing-md)" }}>
-                <label className="form-label" htmlFor="voice-reference">Reference Audio Path *</label>
+                <label className="form-label" htmlFor="voice-reference">Reference Audio *</label>
+                <div style={{ display: "flex", gap: "var(--spacing-sm)", alignItems: "center" }}>
+                  <input
+                    type="file"
+                    accept="audio/*"
+                    className="form-input"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      // Create preview
+                      const previewUrl = URL.createObjectURL(file);
+                      // Update form data with file name
+                      setFormData({ ...formData, reference_audio_path: file.name });
+                      // Store file for upload - we'll handle submission separately
+                      setShowModal(false);
+                      // Directly upload the reference audio
+        const uploadFormData = new FormData();
+        formData.append("file", file);
+        api.uploadReferenceAudio(voice.id, file).then(result => {
+          setFormData({ ...formData, reference_audio_path: result.reference_audio_path });
+          setShowModal(false);
+          fetchVoices({ is_active: true });
+          showToast("Reference audio uploaded successfully");
+        }).catch(err => {
+          showToast("Upload failed: " + (err instanceof Error ? err.message : "Unknown error"));
+        });
+                    }}
+                  />
+                  <span style={{ color: "var(--color-text-muted)", fontSize: "0.75rem" }}>
+                    Click to select reference audio file
+                  </span>
+                </div>
                 <input
                   id="voice-reference"
                   type="text"
@@ -299,6 +330,7 @@ export const Voices: React.FC = () => {
                   value={formData.reference_audio_path}
                   onChange={(e) => setFormData({ ...formData, reference_audio_path: e.target.value })}
                   placeholder="/path/to/reference.wav"
+                  style={{ display: "none" }}
                 />
               </div>
 
