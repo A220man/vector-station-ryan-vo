@@ -181,12 +181,26 @@ class TTSService:
         zero_crossings = np.sum(np.diff(np.sign(samples)) != 0)
         zcr = float(zero_crossings / len(samples)) if len(samples) > 0 else 0.0
 
-        # Build 16-dimensional embedding
+        # Build 16-dimensional embedding with spectral features
+        # Spectral rolloff: frequency below which 85% of spectral magnitude lies
+        # Use a percentage of max magnitude for more robust computation across audio types
+        if np.max(positive_spectrum) > 0:
+            rolloff_cutoff = 0.85 * np.max(positive_spectrum)
+        else:
+            rolloff_cutoff = 0.0
+        rolloff_idx = None
+        for i, magnitude in enumerate(positive_spectrum):
+            if magnitude >= rolloff_cutoff:
+                rolloff_idx = i
+                break
+        spectral_rolloff = float(freqs[rolloff_idx]) if rolloff_idx is not None else 0.0
+
         embedding = [
             spectral_centroid,
             spectral_bandwidth,
             zcr,
-        ] + [0.0] * 13  # pad with zeros
+            spectral_rolloff,
+        ] + [0.0] * 12  # pad with zeros
 
         # Return first 16 features
         return embedding[:16]
